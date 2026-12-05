@@ -27,6 +27,8 @@ if [[ viu_output == "zsh: command not found: viu" ]]; then
 fi
 
 # init vars
+page="home"
+prev_page="home"
 pulled_data=""
 titles=()
 bodies=()
@@ -36,12 +38,9 @@ key_pressed=""
 app_data="$HOME/.tui-lemmy"
 max_posts_pulled=20
 sort_by="Hot"
-username=""
-userfile="${app_data}/username.dat"
-password=""
-passfile="${app_data}/password.dat"
 is_signed_in=0
 lemmy_instance_file="${app_data}/instance.dat"
+jwt_file="${app_data}/jwt.dat"
 
 mkdir -p "$app_data"
 
@@ -51,25 +50,23 @@ if [[ ! -f $lemmy_instance_file ]]; then
 fi
 lemmy_instance=$(/usr/bin/cat $lemmy_instance_file)
 
-if [[ ! -f $userfile || ! -f $passfile ]]; then
+if [[ ! -f $jwt_file ]]; then
 	is_signed_in=0
 else
 	is_signed_in=1
-	username=$(/usr/bin/cat $userfile)
-	password=$(/usr/bin/cat $passfile)
 fi
 
 # a landing page
 function home_page() {
 	if [[ $is_signed_in == 0 ]]; then
 		gum style "sign in to your lemmy account (optional)"
+		lemmy_instance=$(gum input --placeholder "instance")
 		username=$(gum input --placeholder "username")
-		password=$(gum input --placeholder "password")
-		echo "$username" > "${app_data}/username.dat"
-		echo "$password" > "${app_data}/password.dat"
+		password=$(gum input --password --placeholder "password")
+		gum spin --title "querying ${lemmy_instance}..." -- curl -s -X POST -H "Content-Type: application/json" -d '{"username_or_email":"'"${username}"'", "password":"'"${password}"'"}' "https://${lemmy_instance}/api/v3/user/login" | jq -r '.jwt' > $jwt_file
 		is_signed_in=1
 	else
-		gum style "logged in as $username"
+		gum style "logged in as "
 	fi
 }
 
@@ -78,7 +75,7 @@ function post_browser() {
 	clear
 	# render title
 	figlet -f slant "TUI lemmy"
-	gum style "browsing ${lemmy_instance} as @${username}"
+	gum style "browsing ${lemmy_instance}"
 
 	# get posts
 	gum spin --title "curling posts..." --show-output -- curl -s "https://${lemmy_instance}/api/v3/post/list?sort=${sort_by}&limit=${max_posts_pulled}" > /tmp/lemmy-posts-data.json
@@ -91,8 +88,13 @@ function post_browser() {
 	comm_names=("${(@f)$(jq -r '.posts[].community.name' <<< "$pulled_data")}")
 
 	# let the user pick a post
-	chosen_post=$(gum choose --header "Select a post (top ${max_posts_pulled}, sorted by ${sort_by})" "${titles[@]}") || exit
-	chosen_post_index=${titles[(Ie)${chosen_post}]}
+	chosen_post=$(gum choose --header "Select a post (top ${max_posts_pulled}, sorted by ${sort_by})" "[ go home ]" "${titles[@]}") || exit
+	if [[ $chosen_post == "[ go home ]" ]]; then
+		page="home"
+	else
+		chosen_post_index=${titles[(Ie)${chosen_post}]}
+		page="read"
+	fi
 }
 
 # read a selected post
@@ -113,17 +115,17 @@ function read_post() {
 	echo "${bodies[$chosen_post_index]}" | glow -w 80
 }
 
-# main view loop
 home_page
-post_browser
-read_post
+# main view loop
 while true; do
-	read -k1 -s key_pressed
-	if [[ $key_pressed == $'\e' ]]; then
-		post_browser
-		read_post
-	fi
-	if [[ $key_pressed == "d" ]]; then
-		gum confirm "delete instance records?" && rm "$lemmy_instance_file"
+	if [[ $page != $prev_page ]]; then
+		if [[ $page == "browse" ]]; then
+			post_browser
+		elif [[ $page == "read" ]]; then
+			read_post
+		else
+			home_page
+		fi
+		prev_page=$page
 	fi
 done
