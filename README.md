@@ -1,11 +1,33 @@
-# project name
-stuff about the project
+# TUI client for lemmy
+
+This is a TUI client for lemmy that supports images when it can, pulls links, displays text, and more. made using only zsh and some CLI tools
+
+## dependencies
+
+you need to install go and rust, then add them to your `$PATH`. then, you can clone this repo:
+
+```bash
+git clone https://alstocras/tui-lemmy.git
+```
+
+then go into it and chmod everything in `src/`:
+
+```bash
+chmod +x src/*
+```
+
 ## how to contribute
+
 always use PRs and use the following guidelines
+
 - `patch:` for small fixes
 - `feature:` for new features
 - `release:` for software-breaking changes
+
 ### make your PRs small
+
 Please make them easy to review and commit small changes.
+
 ## that's it!
+
 thanks for contributing!
