@@ -1,5 +1,4 @@
 #!/usr/bin/env zsh
-autoload -Uz colors && colors
 
 pulled_data=$(curl -s "https://lemmy.dbzer0.com/api/v3/post/list?sort=Hot&limit=20")
 # find important info
@@ -11,4 +10,4 @@ chosen_post=$(gum choose "${titles[@]}")
 chosen_post_index=${titles[(i)${chosen_post}]}
 
 # print body
-echo "${bodies[$chosen_post_index]}" | glow
+gum style --border normal --margin "1" --padding "1 1" --border-foreground 212 "$(echo "${bodies[$chosen_post_index]}" | glow)"
