@@ -45,15 +45,17 @@ if [[ ! -f $lemmy_instance_file ]]; then
 fi
 lemmy_instance=$(/usr/bin/cat $lemmy_instance_file)
 
+# browse posts on your instance
 function post_browser() {
 	clear
 	# render title
 	figlet -f slant "TUI lemmy"
-
+	gum style "you are browsing ${lemmy_instance}"
 
 	# get posts
 	gum spin --title "curling posts..." --show-output -- curl -s "https://${lemmy_instance}/api/v3/post/list?sort=${sort_by}&limit=${max_posts_pulled}" > /tmp/lemmy-posts-data.json
 	pulled_data=$(/usr/bin/cat /tmp/lemmy-posts-data.json)
+
 	# find important info
 	titles=("${(@f)$(jq -r '.posts[].post.name' <<< "$pulled_data")}")
 	bodies=("${(@0)$(jq -r '.posts[].post.body | . + "\u0000"' <<< "$pulled_data")}")
@@ -64,10 +66,12 @@ function post_browser() {
 	chosen_post=$(gum choose --header "Select a post (top ${max_posts_pulled}, sorted by ${sort_by})" "${titles[@]}") || exit
 	chosen_post_index=${titles[(Ie)${chosen_post}]}
 }
+
+# read a selected post
 function read_post() {
 	clear
 	# print community name & user info
-	gum style --border none --foreground "1" "!${comm_names[$chosen_post_index]}@${lemmy_instance}"
+	gum style --border none --foreground "1" "c/${comm_names[$chosen_post_index]}"
 
 	# print title
 	gum style "${chosen_post}"
@@ -75,7 +79,7 @@ function read_post() {
 	# cache images
 	img_path=$(mktemp /tmp/img_XXXXXXXXX.webp)
 	curl -s "${img_links[$chosen_post_index]}" -o "$img_path"
-	viu "$img_path" --width 80
+	viu "$img_path" --width 80 2>/dev/null
 
 	# print body
 	echo "${bodies[$chosen_post_index]}" | glow -w 80
@@ -91,6 +95,6 @@ while true; do
 		read_post
 	fi
 	if [[ $key_pressed == "d" ]]; then
-		gum confirm "" && rm "$lemmy_instance_file"
+		gum confirm "delete instance records?" && rm "$lemmy_instance_file"
 	fi
 done
