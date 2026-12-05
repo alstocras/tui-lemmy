@@ -1,5 +1,21 @@
 #!/usr/bin/env zsh
 
+# check if the required tools are present:
+viu_output=$(viu --version)
+gum_output=$(gum --version)
+glow_output=$(glow --version)
+
+# install if not
+if [[ glow_output == "zsh: command not found: glow" ]]; then
+	go install charm.land/glow/v3@latest
+fi
+if [[ gum_output == "zsh: command not found: gum" ]]; then
+	go install charm.land/gum/v2@latest
+fi
+if [[ viu_output == "zsh: command not found: viu" ]]; then
+	cargo install viu
+fi
+
 # init vars
 pulled_data=""
 titles=()
@@ -9,18 +25,26 @@ chosen_post_index=""
 key_pressed=""
 
 function home() {
+	clear
 	pulled_data=$(curl -s "https://lemmy.dbzer0.com/api/v3/post/list?sort=Hot&limit=20")
 	# find important info
 	titles=("${(@f)$(jq -r '.posts[].post.name' <<< "$pulled_data")}")
 	bodies=("${(@0)$(jq -r '.posts[].post.body | . + "\u0000"' <<< "$pulled_data")}")
+	img_links=("${(@f)$(jq -r '.posts[].image_details.link' <<< "$pulled_data")}")
 
 	# let the user choose
 	chosen_post=$(gum choose "${titles[@]}")
 	chosen_post_index=${titles[(Ie)${chosen_post}]}
 }
 function read_post() {
+	clear
 	# print body
 	gum style --border normal --margin "1" --padding "1 1" --border-foreground 212 "$(echo "${bodies[$chosen_post_index]}" | glow)"
+
+	img_path="/tmp/lemmy-tui/images"
+	mkdir -p "$img_path"
+	curl -so "${img_path}/current-image.webp" "${img_links[$chosen_post_index]}" # pull image to the path
+	viu "${img_path}/current-image.webp" # see it
 }
 
 home
