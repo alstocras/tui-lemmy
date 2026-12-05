@@ -5,6 +5,7 @@ export GUM_CHOOSE_CURSOR_FOREGROUND=9
 export GUM_CHOOSE_ITEM_FOREGROUND=7
 export GUM_CHOOSE_HEADER_FOREGROUND=1
 export FOREGROUND=7
+export GUM_CHOOSE_HEADER="perform an action:"
 export BORDER=rounded
 export BORDER_FOREGROUND=1
 export GUM_SPIN_SPINNER="line"
@@ -75,9 +76,12 @@ function home_page() {
 		jwt=$(/usr/bin/cat $jwt_file)
 		username=$(curl -s "https://${lemmy_instance}/api/v3/site" -H "Authorization: Bearer $jwt" | jq -r '.my_user.local_user_view.person.name')
 		gum style "logged in as $username"
-		read -k1 -s key_pressed
-		if [[ $key_pressed == "b" ]]; then
+
+		action=$(gum choose "[ browse posts ]" "[ quit ]")
+		if [[ $action == "[ browse posts ]" ]]; then
 			page="browse"
+		elif [[ $action == "[ quit ]" ]]; then
+			exit
 		fi
 	fi
 }
