@@ -23,14 +23,17 @@ bodies=()
 chosen_post=""
 chosen_post_index=""
 key_pressed=""
+app_data="$HOME/tui-lemmy"
+lemmy_instance=""
 
 function home() {
 	clear
 	pulled_data=$(curl -s "https://lemmy.dbzer0.com/api/v3/post/list?sort=Hot&limit=20")
 	# find important info
 	titles=("${(@f)$(jq -r '.posts[].post.name' <<< "$pulled_data")}")
-	bodies=("${(@0)$(jq -r '.posts[].post.body | . + "\u0000"' <<< "$pulled_data")}")
+	bodies=("${(@0)$(jq -r '.posts[].post.body // empty | . + "\u0000"' <<< "$pulled_data")}")
 	img_links=("${(@f)$(jq -r '.posts[].image_details.link' <<< "$pulled_data")}")
+	comm_names=("${(@f)$(jq -r '.posts[].community.name' <<< "$pulled_data")}")
 
 	# let the user choose
 	chosen_post=$(gum choose "${titles[@]}")
@@ -38,8 +41,10 @@ function home() {
 }
 function read_post() {
 	clear
+	# print community name & user info
+	gum style --border rounded --border-foreground 1 "c/${comm_names[$chosen_post_index]}"
 	# print body
-	gum style --border normal --margin "1" --padding "1 1" --border-foreground 212 "$(echo "${bodies[$chosen_post_index]}" | glow)"
+	gum style --border rounded --padding "1 0" --border-foreground 9 "$(echo "${bodies[$chosen_post_index]}" | glow)"
 
 	img_path="/tmp/lemmy-tui/images"
 	mkdir -p "$img_path"
