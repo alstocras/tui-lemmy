@@ -39,12 +39,12 @@ bodies=()
 chosen_post=""
 chosen_post_index=""
 key_pressed=""
-app_data="$HOME/.tui-lemmy"
+app_data="$HOME/.local/state/tui-lemmy"
 max_posts_pulled=20
 sort_by="Hot"
 is_signed_in=0
-lemmy_instance_file="${app_data}/instance.dat"
-jwt_file="${app_data}/jwt.dat"
+lemmy_instance_file="${app_data}/instance"
+jwt_file="${app_data}/jwt"
 jwt=""
 username=""
 
@@ -77,8 +77,8 @@ function home_page() {
 		is_signed_in=1
 	else
 		jwt=$(/usr/bin/cat $jwt_file)
-		username=$(curl -s "https://${lemmy_instance}/api/v3/site" -H "Authorization: Bearer $jwt" | jq -r '.my_user.local_user_view.person.name')
-		gum style "logged in as $username"
+		gum spin --title "curling profile data..." -- curl -s "https://${lemmy_instance}/api/v3/site" -H "Authorization: Bearer $jwt" | jq -r '.my_user.local_user_view.person.name' > "${app_data}/username"
+		gum style "logged in as $(/usr/bin/cat ${app_data}/username)"
 
 		action=$(gum choose "[ browse posts ]" "[ quit ]")
 		if [[ $action == "[ browse posts ]" ]]; then
