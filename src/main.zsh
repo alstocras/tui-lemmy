@@ -23,15 +23,22 @@ bodies=()
 chosen_post=""
 chosen_post_index=""
 key_pressed=""
-app_data="$HOME/tui-lemmy"
-lemmy_instance=""
+app_data="$HOME/.tui-lemmy"
+lemmy_instance_file="${app_data}/instance.dat"
+
+mkdir -p "$app_data"
+if [[ ! -f $lemmy_instance_file ]]; then
+	lemmy_instance=$(gum input --placeholder "instance URL (you wont need to do this again)")
+	echo "$lemmy_instance" > "$lemmy_instance_file"
+fi
+lemmy_instance=$(/usr/bin/cat $lemmy_instance_file)
 
 function home() {
 	clear
-	pulled_data=$(curl -s "https://lemmy.dbzer0.com/api/v3/post/list?sort=Hot&limit=20")
+	pulled_data=$(curl -s "https://${lemmy_instance}/api/v3/post/list?sort=Hot&limit=20")
 	# find important info
 	titles=("${(@f)$(jq -r '.posts[].post.name' <<< "$pulled_data")}")
-	bodies=("${(@0)$(jq -r '.posts[].post.body // empty | . + "\u0000"' <<< "$pulled_data")}")
+	bodies=("${(@0)$(jq -r '.posts[].post.body | . + "\u0000"' <<< "$pulled_data")}")
 	img_links=("${(@f)$(jq -r '.posts[].image_details.link' <<< "$pulled_data")}")
 	comm_names=("${(@f)$(jq -r '.posts[].community.name' <<< "$pulled_data")}")
 
@@ -42,7 +49,7 @@ function home() {
 function read_post() {
 	clear
 	# print community name & user info
-	gum style --border rounded --border-foreground 1 "c/${comm_names[$chosen_post_index]}"
+	gum style --border rounded --border-foreground 1 "!${comm_names[$chosen_post_index]}@${lemmy_instance}"
 	# print body
 	gum style --border rounded --padding "1 0" --border-foreground 9 "$(echo "${bodies[$chosen_post_index]}" | glow)"
 
