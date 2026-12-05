@@ -36,21 +36,49 @@ key_pressed=""
 app_data="$HOME/.tui-lemmy"
 max_posts_pulled=20
 sort_by="Hot"
+username=""
+userfile="${app_data}/username.dat"
+password=""
+passfile="${app_data}/password.dat"
+is_signed_in=0
 lemmy_instance_file="${app_data}/instance.dat"
 
 mkdir -p "$app_data"
+
 if [[ ! -f $lemmy_instance_file ]]; then
 	lemmy_instance=$(gum input --placeholder "instance URL (you wont need to do this again)")
 	echo "$lemmy_instance" > "$lemmy_instance_file"
 fi
 lemmy_instance=$(/usr/bin/cat $lemmy_instance_file)
 
+if [[ ! -f $userfile || ! -f $passfile ]]; then
+	is_signed_in=0
+else
+	is_signed_in=1
+	username=$(/usr/bin/cat $userfile)
+	password=$(/usr/bin/cat $passfile)
+fi
+
+# a landing page
+function home_page() {
+	if [[ $is_signed_in == 0 ]]; then
+		gum style "sign in to your lemmy account (optional)"
+		username=$(gum input --placeholder "username")
+		password=$(gum input --placeholder "password")
+		echo "$username" > "${app_data}/username.dat"
+		echo "$password" > "${app_data}/password.dat"
+		is_signed_in=1
+	else
+		gum style "logged in as $username"
+	fi
+}
+
 # browse posts on your instance
 function post_browser() {
 	clear
 	# render title
 	figlet -f slant "TUI lemmy"
-	gum style "you are browsing ${lemmy_instance}"
+	gum style "browsing ${lemmy_instance} as @${username}"
 
 	# get posts
 	gum spin --title "curling posts..." --show-output -- curl -s "https://${lemmy_instance}/api/v3/post/list?sort=${sort_by}&limit=${max_posts_pulled}" > /tmp/lemmy-posts-data.json
@@ -86,6 +114,7 @@ function read_post() {
 }
 
 # main view loop
+home_page
 post_browser
 read_post
 while true; do
