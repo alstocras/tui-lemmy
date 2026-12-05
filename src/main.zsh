@@ -7,6 +7,7 @@ export GUM_CHOOSE_HEADER_FOREGROUND=1
 export FOREGROUND=7
 export BORDER=rounded
 export BORDER_FOREGROUND=1
+export GUM_SPIN_SPINNER="line"
 export PADDING="0 0"
 
 # check if the required tools are present:
@@ -48,10 +49,11 @@ function post_browser() {
 	clear
 	# render title
 	figlet -f slant "TUI lemmy"
-	printf "curling posts..."
+
 
 	# get posts
-	pulled_data=$(curl -s "https://${lemmy_instance}/api/v3/post/list?sort=${sort_by}&limit=${max_posts_pulled}")
+	gum spin --title "curling posts..." --show-output -- curl -s "https://${lemmy_instance}/api/v3/post/list?sort=${sort_by}&limit=${max_posts_pulled}" > /tmp/lemmy-posts-data.json
+	pulled_data=$(/usr/bin/cat /tmp/lemmy-posts-data.json)
 	# find important info
 	titles=("${(@f)$(jq -r '.posts[].post.name' <<< "$pulled_data")}")
 	bodies=("${(@0)$(jq -r '.posts[].post.body | . + "\u0000"' <<< "$pulled_data")}")
