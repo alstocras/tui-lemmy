@@ -1,5 +1,14 @@
 #!/usr/bin/env zsh
 
+# colours
+export GUM_CHOOSE_CURSOR_FOREGROUND=9
+export GUM_CHOOSE_ITEM_FOREGROUND=7
+export GUM_CHOOSE_HEADER_FOREGROUND=1
+export FOREGROUND=7
+export BORDER=rounded
+export BORDER_FOREGROUND=1
+export PADDING="0 0"
+
 # check if the required tools are present:
 viu_output=$(viu --version)
 gum_output=$(gum --version)
@@ -49,9 +58,9 @@ function home() {
 function read_post() {
 	clear
 	# print community name & user info
-	gum style --border rounded --border-foreground 1 "!${comm_names[$chosen_post_index]}@${lemmy_instance}"
+	gum style "!${comm_names[$chosen_post_index]}@${lemmy_instance}"
 	# print body
-	gum style --border rounded --padding "1 0" --border-foreground 9 "$(echo "${bodies[$chosen_post_index]}" | glow)"
+	gum style "$(echo "${bodies[$chosen_post_index]}" | glow)"
 
 	img_path="/tmp/lemmy-tui/images"
 	mkdir -p "$img_path"
