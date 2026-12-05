@@ -52,7 +52,7 @@ function home() {
 	comm_names=("${(@f)$(jq -r '.posts[].community.name' <<< "$pulled_data")}")
 
 	# let the user choose
-	chosen_post=$(gum choose "${titles[@]}")
+	chosen_post=$(gum choose "${titles[@]}") || exit
 	chosen_post_index=${titles[(Ie)${chosen_post}]}
 }
 function read_post() {
@@ -60,7 +60,7 @@ function read_post() {
 	# print community name & user info
 	gum style "!${comm_names[$chosen_post_index]}@${lemmy_instance}"
 	# print body
-	gum style "$(echo "${bodies[$chosen_post_index]}" | glow)"
+	echo "${bodies[$chosen_post_index]}" | glow
 
 	img_path="/tmp/lemmy-tui/images"
 	mkdir -p "$img_path"
@@ -68,16 +68,13 @@ function read_post() {
 	viu "${img_path}/current-image.webp" # see it
 }
 
+# main view loop
 home
 read_post
-
-# main view loop
 while true; do
-	if [[ $key_pressed = $'\e' ]]; then
+	read -k1 -s key_pressed
+	if [[ $key_pressed == $'\e' ]]; then
 		home
 		read_post
-		key_pressed=""
-	else
-		read -k1 -s key_pressed
 	fi
 done
