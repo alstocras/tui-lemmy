@@ -1,10 +1,14 @@
 #!/usr/bin/env zsh
+autoload -Uz colors && colors
 
 pulled_data=$(curl -s "https://lemmy.dbzer0.com/api/v3/post/list?sort=Hot&limit=20")
-look_for="name"
-# hunt for any "title" in the posts array
-titles=("${(@f)$(jq -r '.posts[].post.name // empty' <<< "$pulled_data")}")
+# find important info
+titles=("${(@f)$(jq -r '.posts[].post.name' <<< "$pulled_data")}")
+bodies=("${(@0)$(jq -r '.posts[].post.body | . + "\u0000"' <<< "$pulled_data")}")
 
-for title in "${titles[@]}"; do
-	printf "$title \n"
-done
+# let the user choose
+chosen_post=$(gum choose "${titles[@]}")
+chosen_post_index=${titles[(i)${chosen_post}]}
+
+# print body
+echo "${bodies[$chosen_post_index]}" | glow
