@@ -58,7 +58,10 @@ function home() {
 function read_post() {
 	clear
 	# print community name & user info
-	gum style "!${comm_names[$chosen_post_index]}@${lemmy_instance}"
+	gum style --border none --foreground "1" "!${comm_names[$chosen_post_index]}@${lemmy_instance}"
+
+	# print title
+	gum style "${chosen_post}"
 
 	# cache images
 	img_path=$(mktemp /tmp/img_XXXXXXXXX.webp)
