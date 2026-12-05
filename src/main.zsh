@@ -59,13 +59,16 @@ function read_post() {
 	clear
 	# print community name & user info
 	gum style "!${comm_names[$chosen_post_index]}@${lemmy_instance}"
-	# print body
-	echo "${bodies[$chosen_post_index]}" | glow
 
-	img_path="/tmp/lemmy-tui/images"
-	mkdir -p "$img_path"
-	curl -so "${img_path}/current-image.webp" "${img_links[$chosen_post_index]}" # pull image to the path
-	viu "${img_path}/current-image.webp" # see it
+	# cache images
+	img_path=$(mktemp /tmp/img_XXXXXXXXX.webp)
+	curl -s "${img_links[$chosen_post_index]}" -o "$img_path"
+	viu "$img_path" --width 80
+
+	# print body
+	echo "${bodies[$chosen_post_index]}" | glow -w 80
+
+
 }
 
 # main view loop
