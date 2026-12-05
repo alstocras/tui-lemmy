@@ -102,6 +102,7 @@ function post_browser() {
 
 	# find important info
 	titles=("${(@f)$(jq -r '.posts[].post.name' <<< "$pulled_data")}")
+	post_ids=("${(@f)$(jq -r '.posts[].post.id' <<< "$pulled_data")}")
 	bodies=("${(@0)$(jq -r '.posts[].post.body | . + "\u0000"' <<< "$pulled_data")}")
 	img_links=("${(@f)$(jq -r '.posts[].image_details.link' <<< "$pulled_data")}")
 	comm_names=("${(@f)$(jq -r '.posts[].community.name' <<< "$pulled_data")}")
@@ -124,6 +125,10 @@ function read_post() {
 	# render header
 	figlet -f slant "TUI lemmy"
 
+	# save id
+	post_id=${post_ids[${chosen_post_index}]}
+	echo $post_id
+
 	# print community name & user info
 	gum style --border none --foreground "1" "c/${comm_names[$chosen_post_index]}"
 
@@ -138,11 +143,17 @@ function read_post() {
 	# print body
 	(echo "${bodies[$chosen_post_index]}" | glow -w 80 -s auto) | less -R
 
-	action=$(gum choose "[ back ]" "[ home ]")
+	action=$(gum choose "[ back ]" "[ home ]" "[ view comments ]")
 	if [[ $action == "[ back ]" ]]; then
 		page="browse"
 	elif [[ $action == "[ home ]" ]]; then
 		page="home"
+	elif [[ $action == "[ view comments ]" ]]; then
+		comments=$(curl "https://${lemmy_instance}/api/v3/comment/list?post_id=${post_id}&sort=Hot&limit=50")
+		comment_texts=("${(@0)$(jq -r '.comments[].comment.content + "\u0000"' <<< "$comments")}")
+		{ for comment in "${comment_texts[@]}"; do
+			echo "$comment" | glow -s dark
+		done; } | less -R
 	fi
 
 }
