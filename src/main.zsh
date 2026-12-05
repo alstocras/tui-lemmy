@@ -69,7 +69,7 @@ function home_page() {
 	figlet -f slant "TUI lemmy"
 
 	if [[ $is_signed_in == 0 ]]; then
-		gum style "sign in to your lemmy account (optional)"
+		gum style "sign in to your lemmy account (you only need to do this once)"
 		lemmy_instance=$(gum input --placeholder "instance")
 		username=$(gum input --placeholder "username")
 		password=$(gum input --password --placeholder "password")
