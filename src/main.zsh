@@ -44,7 +44,7 @@ if [[ ! -f $lemmy_instance_file ]]; then
 fi
 lemmy_instance=$(/usr/bin/cat $lemmy_instance_file)
 
-function home() {
+function post_browser() {
 	clear
 	# render title
 	figlet -f slant "TUI lemmy"
@@ -80,12 +80,15 @@ function read_post() {
 }
 
 # main view loop
-home
+post_browser
 read_post
 while true; do
 	read -k1 -s key_pressed
 	if [[ $key_pressed == $'\e' ]]; then
-		home
+		post_browser
 		read_post
+	fi
+	if [[ $key_pressed == "d" ]]; then
+		gum confirm "" && rm "$lemmy_instance_file"
 	fi
 done
