@@ -33,6 +33,8 @@ chosen_post=""
 chosen_post_index=""
 key_pressed=""
 app_data="$HOME/.tui-lemmy"
+max_posts_pulled=20
+sort_by="Hot"
 lemmy_instance_file="${app_data}/instance.dat"
 
 mkdir -p "$app_data"
@@ -44,15 +46,20 @@ lemmy_instance=$(/usr/bin/cat $lemmy_instance_file)
 
 function home() {
 	clear
-	pulled_data=$(curl -s "https://${lemmy_instance}/api/v3/post/list?sort=Hot&limit=20")
+	# render title
+	figlet -f slant "TUI lemmy"
+	printf "curling posts..."
+
+	# get posts
+	pulled_data=$(curl -s "https://${lemmy_instance}/api/v3/post/list?sort=${sort_by}&limit=${max_posts_pulled}")
 	# find important info
 	titles=("${(@f)$(jq -r '.posts[].post.name' <<< "$pulled_data")}")
 	bodies=("${(@0)$(jq -r '.posts[].post.body | . + "\u0000"' <<< "$pulled_data")}")
 	img_links=("${(@f)$(jq -r '.posts[].image_details.link' <<< "$pulled_data")}")
 	comm_names=("${(@f)$(jq -r '.posts[].community.name' <<< "$pulled_data")}")
 
-	# let the user choose
-	chosen_post=$(gum choose "${titles[@]}") || exit
+	# let the user pick a post
+	chosen_post=$(gum choose --header "Select a post (top ${max_posts_pulled}, sorted by ${sort_by})" "${titles[@]}") || exit
 	chosen_post_index=${titles[(Ie)${chosen_post}]}
 }
 function read_post() {
@@ -70,8 +77,6 @@ function read_post() {
 
 	# print body
 	echo "${bodies[$chosen_post_index]}" | glow -w 80
-
-
 }
 
 # main view loop
