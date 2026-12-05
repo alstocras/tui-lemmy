@@ -41,6 +41,8 @@ sort_by="Hot"
 is_signed_in=0
 lemmy_instance_file="${app_data}/instance.dat"
 jwt_file="${app_data}/jwt.dat"
+jwt=""
+username=""
 
 mkdir -p "$app_data"
 
@@ -66,7 +68,9 @@ function home_page() {
 		gum spin --title "querying ${lemmy_instance}..." -- curl -s -X POST -H "Content-Type: application/json" -d '{"username_or_email":"'"${username}"'", "password":"'"${password}"'"}' "https://${lemmy_instance}/api/v3/user/login" | jq -r '.jwt' > $jwt_file
 		is_signed_in=1
 	else
-		gum style "logged in as "
+		jwt=$(/usr/bin/cat $jwt_file)
+		username=$(curl -s "https://${lemmy_instance}/api/v3/site" -H "Authorization: Bearer $jwt" | jq -r '.my_user.local_user_view.person.name')
+		gum style "logged in as $username"
 	fi
 }
 
