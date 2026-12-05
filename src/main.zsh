@@ -61,7 +61,7 @@ fi
 # a landing page
 function home_page() {
 	clear
-	# render title
+	# render header
 	figlet -f slant "TUI lemmy"
 
 	if [[ $is_signed_in == 0 ]]; then
@@ -85,7 +85,7 @@ function home_page() {
 # browse posts on your instance
 function post_browser() {
 	clear
-	# render title
+	# render header
 	figlet -f slant "TUI lemmy"
 	gum style "browsing ${lemmy_instance}"
 
@@ -114,6 +114,9 @@ function post_browser() {
 # read a selected post
 function read_post() {
 	clear
+	# render header
+	figlet -f slant "TUI lemmy"
+
 	# print community name & user info
 	gum style --border none --foreground "1" "c/${comm_names[$chosen_post_index]}"
 
@@ -126,15 +129,15 @@ function read_post() {
 	viu "$img_path" --width 80 2>/dev/null
 
 	# print body
-	echo "${bodies[$chosen_post_index]}" | glow -w 80
+	(echo "${bodies[$chosen_post_index]}" | glow -w 80 -s auto) | less -R
 
-	read -k1 -s key_pressed
-
-	if [[ $key_pressed == "h" ]]; then
-		page="home"
-	elif [[ $key_pressed == "b" ]]; then
+	action=$(gum choose "[ back ]" "[ home ]")
+	if [[ $action == "[ back ]" ]]; then
 		page="browse"
+	elif [[ $action == "[ home ]" ]]; then
+		page="home"
 	fi
+
 }
 
 home_page
