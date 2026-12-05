@@ -20,13 +20,13 @@ gum_output=$(gum --version)
 glow_output=$(glow --version)
 
 # install if not
-if [[ glow_output == "zsh: command not found: glow" ]]; then
+if (( ! $+commands[glow] )); then
 	go install charm.land/glow/v3@latest
 fi
-if [[ gum_output == "zsh: command not found: gum" ]]; then
+if (( ! $+commands[gum] )); then
 	go install charm.land/gum/v2@latest
 fi
-if [[ viu_output == "zsh: command not found: viu" ]]; then
+if (( ! $+commands[viu] )); then
 	cargo install viu
 fi
 
