@@ -60,6 +60,10 @@ fi
 
 # a landing page
 function home_page() {
+	clear
+	# render title
+	figlet -f slant "TUI lemmy"
+
 	if [[ $is_signed_in == 0 ]]; then
 		gum style "sign in to your lemmy account (optional)"
 		lemmy_instance=$(gum input --placeholder "instance")
@@ -71,6 +75,10 @@ function home_page() {
 		jwt=$(/usr/bin/cat $jwt_file)
 		username=$(curl -s "https://${lemmy_instance}/api/v3/site" -H "Authorization: Bearer $jwt" | jq -r '.my_user.local_user_view.person.name')
 		gum style "logged in as $username"
+		read -k1 -s key_pressed
+		if [[ $key_pressed == "b" ]]; then
+			page="browse"
+		fi
 	fi
 }
 
@@ -92,9 +100,11 @@ function post_browser() {
 	comm_names=("${(@f)$(jq -r '.posts[].community.name' <<< "$pulled_data")}")
 
 	# let the user pick a post
-	chosen_post=$(gum choose --header "Select a post (top ${max_posts_pulled}, sorted by ${sort_by})" "[ go home ]" "${titles[@]}") || exit
+	chosen_post=$(gum choose --header "Select a post (top ${max_posts_pulled}, sorted by ${sort_by})" "[ refresh ]" "[ go home ]" "${titles[@]}") || exit
 	if [[ $chosen_post == "[ go home ]" ]]; then
 		page="home"
+	elif [[ $chosen_post == "[ refresh ]" ]]; then
+		page="browse"
 	else
 		chosen_post_index=${titles[(Ie)${chosen_post}]}
 		page="read"
@@ -117,19 +127,24 @@ function read_post() {
 
 	# print body
 	echo "${bodies[$chosen_post_index]}" | glow -w 80
+
+	read -k1 -s key_pressed
+
+	if [[ $key_pressed == "h" ]]; then
+		page="home"
+	elif [[ $key_pressed == "b" ]]; then
+		page="browse"
+	fi
 }
 
 home_page
 # main view loop
 while true; do
-	if [[ $page != $prev_page ]]; then
-		if [[ $page == "browse" ]]; then
-			post_browser
-		elif [[ $page == "read" ]]; then
-			read_post
-		else
-			home_page
-		fi
-		prev_page=$page
+	if [[ $page == "browse" ]]; then
+		post_browser
+	elif [[ $page == "read" ]]; then
+		read_post
+	else
+		home_page
 	fi
 done
