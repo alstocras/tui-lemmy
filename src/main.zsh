@@ -143,13 +143,15 @@ function read_post() {
 	# print body
 	(echo "${bodies[$chosen_post_index]}" | glow -w 80 -s auto) | less -R
 
-	action=$(gum choose "[ back ]" "[ home ]" "[ view comments ]")
+	action=$(gum choose "[ reread post ]" "[ back ]" "[ home ]" "[ view comments ]")
 	if [[ $action == "[ back ]" ]]; then
 		page="browse"
 	elif [[ $action == "[ home ]" ]]; then
 		page="home"
+	elif [[ $action == "[ reread post ]" ]]; then
+		page="read"
 	elif [[ $action == "[ view comments ]" ]]; then
-		comments=$(curl "https://${lemmy_instance}/api/v3/comment/list?post_id=${post_id}&sort=Hot&limit=50")
+		comments=$(curl -s "https://${lemmy_instance}/api/v3/comment/list?post_id=${post_id}&sort=Hot&limit=50")
 		comment_texts=("${(@0)$(jq -r '.comments[].comment.content + "\u0000"' <<< "$comments")}")
 		{ for comment in "${comment_texts[@]}"; do
 			echo "$comment" | glow -s dark
