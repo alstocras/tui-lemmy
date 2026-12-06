@@ -4,17 +4,13 @@ This is a TUI client for lemmy that supports images when it can, pulls links, di
 
 ## dependencies
 
-you need to install go and rust, then add them to your `$PATH`. then, you can clone this repo:
+you need to install go and rust, then add them to your `$PATH`. then, you can curl this:
 
 ```bash
-git clone https://alstocras/tui-lemmy.git
+curl "https://raw.githubusercontent.com/alstocras/tui-lemmy/refs/heads/main/src/main.zsh"
 ```
 
-then go into it and chmod everything in `src/`:
-
-```bash
-chmod +x src/*
-```
+after that, if needed, `chmod +x` the script
 
 ## how to contribute
 
