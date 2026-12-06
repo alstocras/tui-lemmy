@@ -151,11 +151,14 @@ function read_post() {
 	elif [[ $action == "[ reread post ]" ]]; then
 		page="read"
 	elif [[ $action == "[ view comments ]" ]]; then
-		comments=$(curl -s "https://${lemmy_instance}/api/v3/comment/list?post_id=${post_id}&sort=Hot&limit=50")
-		comment_texts=("${(@0)$(jq -r '.comments[].comment.content + "\u0000"' <<< "$comments")}")
-		{ for comment in "${comment_texts[@]}"; do
-			echo "$comment" | glow -s dark
-		done; } | less -R
+		comment_details=$(curl -s "https://${lemmy_instance}/api/v3/comment/list?post_id=${post_id}&sort=Hot&limit=50")
+		comment_levels=()
+		comment_bodies=("${(@0)$(jq -r '.comments[].comment.content + "\u0000"' <<< "$comment_details")}")
+		comment_paths=("${(@f)$(jq -r '.comments[].comment.path' <<< "$comment_details")}")
+		for i in {1..$#comment_bodies}; do
+			comment_levels[$i]=$(( ${#comment_paths[$i]//[^.]} - 2 ))
+		done
+		gum choose "$comment_levels[@]"
 	fi
 
 }

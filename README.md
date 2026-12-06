@@ -7,7 +7,7 @@ This is a TUI client for lemmy that supports images when it can, pulls links, di
 you need to install go and rust, then add them to your `$PATH`. then, you can curl this:
 
 ```bash
-curl "https://raw.githubusercontent.com/alstocras/tui-lemmy/refs/heads/main/src/main.zsh"
+curl "https://raw.githubusercontent.com/alstocras/tui-lemmy/refs/heads/main/src/main.zsh" > main.zsh
 ```
 
 after that, if needed, `chmod +x` the script
